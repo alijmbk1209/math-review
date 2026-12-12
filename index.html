@@ -812,9 +812,9 @@ Object.entries(EX2).forEach(([id,qs])=>{const l=L.find(z=>z.id==id);qs.forEach(q
 const ALL=[];L.forEach(l=>l.q.forEach((q,k)=>ALL.push({q:q[0],o:q[1],c:q[2],w:q[3],lid:l.id,ch:l.ch,fig:l.fig&&!q.book,book:q.book,id:l.id+"_"+k})));
 const DEFQ=new Set(["1-3_7","1-3_11","1-3_12","2-5_14","3-5_4","3-5_6","3-5_8","3-5_11"]);for(let k=ALL.length-1;k>=0;k--)if(DEFQ.has(ALL[k].id))ALL.splice(k,1);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let chkS=LS.get("m_chk",{}),bestS=LS.get("m_best",{}),readS=LS.get("m_read",{}),xp=LS.get("m_xp",0),wrong=new Set(LS.get("m_wrong",[])),sound=LS.get("m_sound",true);
+let manS=LS.get("m_man",{}),chkS=LS.get("m_chk",{}),bestS=LS.get("m_best",{}),readS=LS.get("m_read",{}),xp=LS.get("m_xp",0),wrong=new Set(LS.get("m_wrong",[])),sound=LS.get("m_sound",true);
 {const ok=new Set(ALL.map(x=>x.id));wrong=new Set([...wrong].filter(id=>ok.has(id)))}
-const save=()=>{LS.set("m_chk",chkS);LS.set("m_best",bestS);LS.set("m_read",readS);LS.set("m_xp",xp);LS.set("m_wrong",[...wrong]);LS.set("m_sound",sound)};
+const save=()=>{LS.set("m_man",manS);LS.set("m_chk",chkS);LS.set("m_best",bestS);LS.set("m_read",readS);LS.set("m_xp",xp);LS.set("m_wrong",[...wrong]);LS.set("m_sound",sound)};
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const FMTRX=/[A-Za-z0-9∠∥△≅√~(ℓ−\-][A-Za-z0-9∠∥△≅°+−\-=().,/ ²½⅓⅔¼→↔~∧∨₁₂ℓ√÷×|<>]*[A-Za-z0-9°)½⅓⅔¼²ℓ₁₂]|[A-Za-z0-9ℓ]/g;
@@ -829,7 +829,7 @@ function home(){
  top0();const done=L.filter(l=>lessonState(l.id).done).length;
  app.innerHTML=`<div class="hero"><div class="emo">📐</div><h1>مراجعة الرياضيات</h1><div class="sub">${L.length} درس • اقرأ الشرح ثم اختبر نفسك</div></div>
  <div class="card"><div style="display:flex;justify-content:space-between;font-weight:800"><span>تقدمك</span><span style="color:var(--ac)">${done}/${L.length} درس ✔ • ${xp} XP</span></div>
- <div class="bar" style="margin:8px 0 0"><i style="width:${done/L.length*100}%"></i></div><div class="sub" style="margin-top:6px">✅ يطلع جنب الدرس لما تخلص: 📖 الشرح + ✓ تحقق من فهمك + ✍️ اختبار الدرس</div></div>
+ <div class="bar" style="margin:8px 0 0"><i style="width:${done/L.length*100}%"></i></div><div class="sub" style="margin-top:6px">✅ يطلع جنب الدرس لما تخلص: 📖 الشرح + ✓ تحقق من فهمك + ✍️ اختبار الدرس</div><div class="sub" style="margin-top:6px;color:var(--ac);cursor:pointer;font-weight:700" onclick="progMenu()">📝 خلصت دروس من قبل؟ سجّلها هنا ›</div></div>
  <div class="row" style="display:flex;gap:10px"><button class="btn main" style="flex:1" onclick="randMenu()">🎲 اختبار عشوائي</button><button class="btn alt" style="flex:1;margin:9px 0" onclick="laws()">📜 القوانين</button></div>
  <button class="btn main" style="background:linear-gradient(135deg,#2ee59d,#0ea5e9);color:#062a2a;box-shadow:0 6px 0 #0e7490" onclick="readyMenu()">✅ تأكد إنك جاهز (20 سؤال)</button>
  <button class="btn alt" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)" onclick="startQ(ALL.filter(x=>x.book),'أسئلة الكتاب')">📘 أسئلة من الكتاب (${ALL.filter(x=>x.book).length})</button>
@@ -974,11 +974,21 @@ function chkPick(k){
  document.getElementById("cnx").innerHTML=`<div class="why">${ok?"✅ <b>صح! فاهم الدرس.</b><br>":`❌ <b>غلط</b>، والصحيحة: <b style="color:var(--ok)">${fmt(x.o[x.c])}</b>. عادي، راجع الشرح فوق وجرّب سؤال ثاني 💪<br>`} 💡 ${fmt(x.w)}</div><button class="btn" style="text-align:center" onclick="checkQ('${x.lid}')">🔁 سؤال ثاني</button>`;
 }
 
-function lessonState(id){const r=!!readS[id],c=!!chkS[id],q=bestS[id]!=null;return{done:r&&c&&q,n:r+c+q,icons:(r?"📖":"")+(c?"✓":"")+(q?"✍️":"")}}
+function lessonState(id){const r=!!readS[id],c=!!chkS[id],q=bestS[id]!=null;return{done:!!manS[id]||(r&&c&&q),n:r+c+q,icons:(r?"📖":"")+(c?"✓":"")+(q?"✍️":"")}}
 const MOTIV=["أنت قدها 💪 كل دقيقة تذاكرها تقربك من الدرجة الكاملة","ما شاء الله عليك! استمر 🔥","الشاطر مو اللي ما يغلط، الشاطر اللي يتعلم من غلطه 🌱","خطوة خطوة توصل ⭐","تعبك اليوم فرحتك بكرا 🎉","ركّز شوي بعد، أنت ماشي صح 👏","كل سؤال تحله يخلي الاختبار أسهل ✨","توكل على الله، وأنت جاهز إن شاء الله 🤍","فخورين فيك إنك تذاكر بدل ما تضيع وقتك 🏆","خذ نفس عميق، واشرب موية 💧 وكمّل","المثابرة سر النجاح، وأنت مثابر 🚀","عقلك يقوى مع كل درس تخلصه 🧠","ما بقي كثير، شد حيلك 💫","الله يوفقك ويسهّل عليك 🤲"];
 let motivTimer=null;
 function motivate(){const t=MOTIV[Math.floor(Math.random()*MOTIV.length)];let d=document.getElementById("motiv");if(d)d.remove();d=document.createElement("div");d.id="motiv";d.className="motiv";d.innerHTML=`<span></span><b onclick="this.parentNode.remove()">✕</b>`;d.firstChild.textContent=t;document.body.appendChild(d);sWin&&beep(784,.15,"sine",.06);setTimeout(()=>{if(d.parentNode)d.classList.add("out");setTimeout(()=>d.remove(),600)},9000)}
 try{setTimeout(motivate,4000);motivTimer=setInterval(motivate,10*60*1000)}catch(e){}
+
+function progMenu(){
+ top0();
+ app.innerHTML=`<div class="top"><span class="pill" onclick="home()">→ الرئيسية</span></div>
+ <div class="hero"><div class="emo">📝</div><h1>سجّل تقدمك</h1><div class="sub">علّم الدروس اللي خلصتها من قبل (مثلاً في جهاز ثاني)، ويطلع جنبها ✅</div></div>
+ ${CH.map(c=>`<div class="chap"><div class="hd"><div class="num" style="background:${c.c}">${c.n}</div><div style="font-weight:800;font-size:18px">${c.t}</div></div>
+ ${L.filter(l=>l.ch==c.n).map(l=>{const d=lessonState(l.id).done;return`<div class="les ${d?"done":""}" onclick="toggleDone('${l.id}')"><span class="id" style="color:${c.c}">${l.id}</span><span class="t">${l.t}</span><span class="st" style="font-size:22px">${d?"✅":"⬜"}</span></div>`}).join("")}</div>`).join("")}
+ <button class="btn main" onclick="home()">تم ✔</button>`;
+}
+function toggleDone(id){const st=lessonState(id);if(st.done){delete manS[id];if(st.done&&lessonState(id).done){delete readS[id];delete chkS[id];delete bestS[id]}}else manS[id]=1;save();const y=window.scrollY;progMenu();window.scrollTo(0,y)}
 let rCount=20,rCh=0;
 function randMenu(){
  top0();
