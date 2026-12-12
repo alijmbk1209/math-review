@@ -837,7 +837,7 @@ function lesson(id){
  <button class="btn main" onclick="startQ(ALL.filter(x=>x.lid=='${id}'),'اختبار ${id}',false,'${id}')">✍️ اختبر نفسك على الدرس (${ALL.filter(x=>x.lid==id).length} أسئلة)</button>
  <div class="card" id="askbox"></div>
  ${nx?`<button class="btn" style="text-align:center" onclick="lesson('${nx.id}')">الدرس التالي: ${nx.id} ${nx.t} ←</button>`:""}`;
- curLesson=id;askImg=null;renderAsk();checkQ(id);
+ curLesson=id;askImg=null;renderAsk();checkQ(id);try{bidiFix(document.querySelector(".ex"))}catch(e){}
 }
 
 const LAWS={
@@ -1097,6 +1097,8 @@ function figFor(x){
  if(/^3-[126]$/.test(l)&&/مثلث|زاوية/.test(q)&&/°|x/.test(q)&&!/أضلاعه|ضلعان|ضلع /.test(q))return figTri(q);
  return"";
 }
+
+function bidiFix(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;if(!p||p.closest("svg,.m,bdi,script,style"))return NodeFilter.FILTER_REJECT;return /[A-Za-z0-9]/.test(n.data)&&/[؀-ۿ]/.test(n.data+(p.textContent||""))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{const s=document.createElement("span");s.innerHTML=fmt(n.data);n.parentNode.replaceChild(s,n)})}
 let rCount=20,rCh=0;
 function randMenu(){
  top0();
