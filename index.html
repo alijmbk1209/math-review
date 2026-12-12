@@ -64,6 +64,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:10}
 .msg.ai{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
 textarea{width:100%;min-height:70px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.2);color:#fff;font-family:inherit;font-size:16px;padding:10px;resize:vertical}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips span{font-size:13px;padding:6px 10px;border-radius:20px;background:rgba(255,255,255,.1);cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;font-weight:800;color:var(--ac)}.stat span{font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -772,6 +773,7 @@ function home(){
  <div class="card"><div style="display:flex;justify-content:space-between;font-weight:800"><span>تقدمك</span><span style="color:var(--ac)">${done}/${L.length} درس ✔ • ${xp} XP</span></div>
  <div class="bar" style="margin:8px 0 0"><i style="width:${done/L.length*100}%"></i></div></div>
  <div class="row" style="display:flex;gap:10px"><button class="btn main" style="flex:1" onclick="randMenu()">🎲 اختبار عشوائي</button><button class="btn alt" style="flex:1;margin:9px 0" onclick="laws()">📜 القوانين</button></div>
+ <button class="btn main" style="background:linear-gradient(135deg,#2ee59d,#0ea5e9);color:#062a2a;box-shadow:0 6px 0 #0e7490" onclick="readyMenu()">✅ تأكد إنك جاهز (20 سؤال)</button>
  <button class="btn alt" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)" onclick="startQ(ALL.filter(x=>x.book),'أسئلة الكتاب')">📘 أسئلة من الكتاب (${ALL.filter(x=>x.book).length})</button>
  ${wrong.size?`<button class="btn alt" onclick="startQ(ALL.filter(x=>wrong.has(x.id)),'صيد الغلطات')">🎯 صيد الغلطات (${wrong.size})</button>`:""}
  ${CH.map(c=>`<div class="chap"><div class="hd"><div class="num" style="background:${c.c}">${c.n}</div><div><div style="font-weight:800;font-size:18px">${c.t}</div><div class="sub">الفصل ${c.n}</div></div></div>
@@ -865,6 +867,37 @@ async function sendAsk(){
  askImg=null;busy=false;renderAsk();
  const c=document.getElementById("chat");if(c&&c.lastChild)c.lastChild.scrollIntoView({behavior:"smooth",block:"center"});
 }
+
+const DIFF=x=>{const t=x.q;if(/(أوجد|معادلة|البعد بين|المسافة|ميل المستقيم|هل △|حل المعادلة|قيمة x)/.test(t)&&/[0-9]/.test(t)&&!/(خاصية|الخاصية|مبرر)/.test(t))return 3;if(/[0-9∠△]|دائماً|أحياناً|T|F/.test(t)||x.book)return 2;return 1};
+const DN={1:"🟢 سهل",2:"🟡 متوسط",3:"🔴 صعب"};
+let rdyMode=0,readyRun=false;
+
+function readyReport(p){
+ const v=p>=85?["🟢 جاهز للاختبار!","مستواك ممتاز، راجع القوانين بس قبل الاختبار."]:p>=65?["🟡 قريب تكون جاهز","راجع الدروس اللي تحت، وأعد التحدي."]:["🔴 تحتاج مراجعة","ارجع لشرح الدروس اللي تحت، وبعدها أعد التحدي."];
+ const byD={1:[0,0],2:[0,0],3:[0,0]},byL={};
+ deck.forEach(x=>{const d=DIFF(x);byD[d][1]++;if(x.got)byD[d][0]++;byL[x.lid]=byL[x.lid]||[0,0];byL[x.lid][1]++;if(x.got)byL[x.lid][0]++});
+ const weak=Object.entries(byL).filter(([l,[g,t]])=>g<t).map(([l])=>l).sort();
+ return `<div class="card"><div style="font-size:22px;font-weight:800;text-align:center">${v[0]}</div><div class="sub" style="text-align:center">${v[1]}</div>
+ <div class="stats" style="margin-top:12px">${[1,2,3].map(d=>`<div class="stat"><b>${byD[d][1]?byD[d][0]+"/"+byD[d][1]:"—"}</b><span>${DN[d]}</span></div>`).join("")}</div>
+ ${weak.length?`<b>📖 دروس تحتاج مراجعة:</b>${weak.map(l=>{const L0=L.find(z=>z.id==l);return`<div class="les" onclick="lesson('${l}')"><span class="id" style="color:${CH[L0.ch-1].c}">${l}</span><span class="t">${L0.t}</span><span class="st">›</span></div>`}).join("")}`:`<div style="text-align:center;font-weight:800">ما غلطت في ولا درس 🔥</div>`}
+ <button class="btn" style="text-align:center" onclick="readyMenu()">🔁 تحدي جديد</button></div>`;
+}
+function readyMenu(){
+ top0();
+ app.innerHTML=`<div class="top"><span class="pill" onclick="home()">→ الرئيسية</span></div>
+ <div class="hero"><div class="emo">✅</div><h1>تأكد إنك جاهز</h1><div class="sub">20 سؤال عشوائي من كل الدروس، وفي الآخر أقول لك جاهز ولا لا، ووش تراجع</div></div>
+ <div class="card"><b>مستوى الصعوبة</b><div class="seg">${[[0,"📈 متدرج"],[1,"🟢 سهل"],[2,"🟡 متوسط"],[3,"🔴 صعب"]].map(([n,t])=>`<span class="${rdyMode==n?"on":""}" onclick="rdyMode=${n};readyMenu()">${t}</span>`).join("")}</div>
+ <div class="sub">${rdyMode==0?"يبدأ سهل ويصعب شوي شوي: 7 سهلة ثم 7 متوسطة ثم 6 صعبة":rdyMode==1?"تعريفات ومفاهيم أساسية":rdyMode==2?"تطبيق على القوانين والنظريات وأسئلة الكتاب":"مسائل حسابية: معادلات، ميل، مسافة، زوايا وجبر"}</div></div>
+ <button class="btn main" onclick="startReady()">ابدأ التحدي ▶</button>`;
+}
+function pickN(arr,n){return shuf(arr).slice(0,n)}
+function spread(arr,n){const by={};arr.forEach(x=>{(by[x.ch]=by[x.ch]||[]).push(x)});const out=[];let k=0;const keys=shuf(Object.keys(by));const pools=keys.map(c=>shuf(by[c]));while(out.length<n&&pools.some(p=>p.length)){const p=pools[k%pools.length];if(p.length)out.push(p.pop());k++}return shuf(out)}
+function startReady(){
+ let list;
+ if(rdyMode==0){list=[...spread(ALL.filter(x=>DIFF(x)==1),7),...spread(ALL.filter(x=>DIFF(x)==2),7),...spread(ALL.filter(x=>DIFF(x)==3),6)]}
+ else list=spread(ALL.filter(x=>DIFF(x)==rdyMode),20);
+ readyRun=true;startQ(list,"تأكد إنك جاهز",false);
+}
 let rCount=20,rCh=0;
 function randMenu(){
  top0();
@@ -875,13 +908,13 @@ function randMenu(){
  <button class="btn main" onclick="startQ(shuf(ALL.filter(x=>!rCh||x.ch==rCh)).slice(0,rCount),'اختبار عشوائي',true)">ابدأ ▶</button>`;
 }
 let deck=[],i=0,score=0,answered=false,sessWrong=[],combo=0,gained=0,title="",lessonId=null;
-function startQ(list,t,rand,lid){if(!list.length)return;title=t;lessonId=lid||null;deck=(rand?shuf(list):[...list]).map(x=>{const idx=shuf(x.o.map((_,k)=>k));return{...x,opts:idx.map(k=>x.o[k]),ans:idx.indexOf(x.c)}});i=0;score=0;sessWrong=[];combo=0;gained=0;show()}
+function startQ(list,t,rand,lid){if(!list.length)return;if(t!=="تأكد إنك جاهز")readyRun=false;title=t;lessonId=lid||null;deck=(rand?shuf(list):[...list]).map(x=>{const idx=shuf(x.o.map((_,k)=>k));return{...x,opts:idx.map(k=>x.o[k]),ans:idx.indexOf(x.c)}});i=0;score=0;sessWrong=[];combo=0;gained=0;show()}
 function show(){
  top0();if(i>=deck.length)return done();
  const x=deck[i];answered=false;
  app.innerHTML=`<div class="top"><span class="pill" onclick="${lessonId?`lesson('${lessonId}')`:"home()"}">✕</span><span class="pill">${i+1}/${deck.length}</span><span class="pill" style="color:var(--ac)">${combo>1?"🔥×"+combo:"⭐ "+gained}</span></div>
  <div class="bar"><i style="width:${i/deck.length*100}%"></i></div>
- <div class="card"><span class="tag">درس ${x.lid}</span>${x.book?` <span class="tag" style="background:#c4b5fd">📘 من الكتاب</span>`:""}${x.fig?FIG:""}<div class="q">${fmt(x.q)}</div>
+ <div class="card"><span class="tag">درس ${x.lid}</span>${x.book?` <span class="tag" style="background:#c4b5fd">📘 من الكتاب</span>`:""}${readyRun?` <span class="tag" style="background:rgba(255,255,255,.85)">${DN[DIFF(x)]}</span>`:""}${x.fig?FIG:""}<div class="q">${fmt(x.q)}</div>
  ${x.opts.map((o,k)=>`<button class="btn" id="o${k}" onclick="pick(${k})"><span class="k">${"أبج"[k]}</span>${fmt(o)}</button>`).join("")}
  <div id="nx"></div></div>`;
 }
@@ -889,7 +922,7 @@ function pick(k){
  if(answered)return;answered=true;const x=deck[i];
  document.getElementById("o"+x.ans).classList.add("ok");
  const why=`<div class="why">💡 ${fmt(x.w)}</div>`;
- if(k===x.ans){score++;combo++;const g=10+Math.min(combo-1,10)*2;xp+=g;gained+=g;wrong.delete(x.id);save();sOk();floatTxt(combo>=3?`🔥 ${combo} +${g}`:`+${g} XP`);if(combo%10==0)confetti(80)}
+ x.got=(k===x.ans);if(k===x.ans){score++;combo++;const g=10+Math.min(combo-1,10)*2;xp+=g;gained+=g;wrong.delete(x.id);save();sOk();floatTxt(combo>=3?`🔥 ${combo} +${g}`:`+${g} XP`);if(combo%10==0)confetti(80)}
  else{combo=0;document.getElementById("o"+k).classList.add("bad");wrong.add(x.id);sessWrong.push(x);save();sBad();if(navigator.vibrate)navigator.vibrate(120)}
  document.getElementById("nx").innerHTML=why+`<button class="btn main" style="margin-top:10px" onclick="i++;show()">${i+1<deck.length?"التالي ←":"النتيجة 🏁"}</button>`;
 }
@@ -900,7 +933,8 @@ function done(){
  if(p>=80)setTimeout(()=>{confetti();sWin()},200);
  const idx=lessonId?L.findIndex(l=>l.id==lessonId):-1,nx=idx>=0?L[idx+1]:null;
  app.innerHTML=`<div class="hero"><div class="emo">${p>=80?"🏆":"📚"}</div><div class="sub">${esc(title)}</div></div>
- <div class="card" style="text-align:center"><div class="big">${p}%</div><div style="font-weight:800;font-size:18px">${msg}</div><div class="sub">${score} من ${deck.length} • +${gained} XP</div></div>
+ <div class="card" style="text-align:center"><div class="big">${p}%</div>${readyRun?"":`<div style="font-weight:800;font-size:18px">${msg}</div>`}<div class="sub">${score} من ${deck.length} • +${gained} XP</div></div>
+ ${readyRun?readyReport(p):""}
  ${sessWrong.length?`<button class="btn alt" onclick="startQ(sessWrong,'إعادة الغلطات')">🎯 أعد الغلطات (${sessWrong.length})</button>`:""}
  ${lessonId&&p<80?`<button class="btn" style="text-align:center" onclick="lesson('${lessonId}')">📖 ارجع للشرح</button>`:""}
  ${nx?`<button class="btn main" onclick="lesson('${nx.id}')">الدرس التالي: ${nx.id} ←</button>`:""}
