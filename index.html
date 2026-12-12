@@ -959,7 +959,7 @@ function checkQ(id){
  let x=src[Math.floor(Math.random()*src.length)];if(chkX&&src.length>1&&x.id==chkX.id)x=src.find(z=>z.id!=chkX.id);
  const idx=shuf(x.o.map((_,k)=>k));chkX={...x,opts:idx.map(k=>x.o[k]),ans:idx.indexOf(x.c)};chkDone=false;
  const b=document.getElementById("chk");if(!b)return;
- b.innerHTML=`<h3 style="margin-top:0">✓ تحقق من فهمك</h3><div class="sub">سؤال واحد بس عشان تعرف إنك فاهم الدرس</div>${chkX.fig?FIG:""}<div class="q">${fmt(chkX.q)}</div>
+ b.innerHTML=`<h3 style="margin-top:0">✓ تحقق من فهمك</h3><div class="sub">سؤال واحد بس عشان تعرف إنك فاهم الدرس</div>${figFor(chkX)}<div class="q">${fmt(chkX.q)}</div>
  ${chkX.opts.map((o,k)=>`<button class="btn" id="c${k}" onclick="chkPick(${k})"><span class="k">${"أبج"[k]}</span>${fmt(o)}</button>`).join("")}<div id="cnx"></div>`;
 }
 function chkPick(k){
@@ -984,6 +984,125 @@ function progMenu(){
  <button class="btn main" onclick="home()">تم ✔</button>`;
 }
 function toggleDone(id){const st=lessonState(id);if(st.done){delete manS[id];if(st.done&&lessonState(id).done){delete readS[id];delete chkS[id];delete bestS[id]}}else manS[id]=1;save();const y=window.scrollY;progMenu();window.scrollTo(0,y)}
+const NUM=s=>{s=String(s).replace(/−/g,"-").replace("½",".5").replace("⅓",".3333").replace("⅔",".6667").replace("¼",".25");return parseFloat(s)};
+const SVGW=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" width="${Math.min(w,320)}" style="display:block;margin:6px auto 10px;max-width:100%">${inner}</svg>`;
+const TX=(x,y,t,c="#fff",s=14,a="middle")=>`<text x="${x}" y="${y}" fill="${c}" font-size="${s}" font-weight="800" text-anchor="${a}" font-family="Tajawal,sans-serif" direction="ltr">${esc(t)}</text>`;
+function figCoord(q){
+ const pts=[];const re=/([A-Z])?\((−?-?\d+(?:\.\d+)?), (−?-?\d+(?:\.\d+)?)\)/g;let m;
+ while((m=re.exec(q)))pts.push({n:m[1]||"",x:NUM(m[2]),y:NUM(m[3])});
+ const lines=[];const lr=/([xy]) = (−?[\d½⅓⅔¼.]*)(x)?(?: ([+−]) ([\d.]+))?/g;
+ while((m=lr.exec(q))){if(m[1]=="x"&&!m[3]){lines.push({v:NUM(m[2])});continue}
+  let a,b;if(m[3]){a=m[2]==""?1:m[2]=="−"?-1:NUM(m[2]);b=m[4]?(m[4]=="+"?1:-1)*NUM(m[5]):0}else{a=0;b=NUM(m[2])}
+  if(!isNaN(a)&&!isNaN(b))lines.push({a,b})}
+ if(pts.length<1&&lines.length<1)return"";
+ let xs=[0,...pts.map(p=>p.x)],ys=[0,...pts.map(p=>p.y)];
+ lines.forEach(l=>{if(l.v!=null)xs.push(l.v);else ys.push(l.b)});
+ let x0=Math.min(...xs)-2,x1=Math.max(...xs)+2,y0=Math.min(...ys)-2,y1=Math.max(...ys)+2;
+ if(x1-x0<8){const c=(x0+x1)/2;x0=c-4;x1=c+4}if(y1-y0<8){const c=(y0+y1)/2;y0=c-4;y1=c+4}
+ const W=300,H=240,P=14,sx=(W-2*P)/(x1-x0),sy=(H-2*P)/(y1-y0),s=Math.min(sx,sy);
+ const X=x=>P+(x-x0)*s,Y=y=>H-P-(y-y0)*s;
+ const st=(x1-x0)>24?5:(x1-x0)>14?2:1;let g="";
+ for(let i=Math.ceil(x0);i<=x1;i++)if(i%st==0)g+=`<line x1="${X(i)}" y1="${Y(y0)}" x2="${X(i)}" y2="${Y(y1)}" stroke="rgba(255,255,255,.08)"/>`;
+ for(let i=Math.ceil(y0);i<=y1;i++)if(i%st==0)g+=`<line x1="${X(x0)}" y1="${Y(i)}" x2="${X(x1)}" y2="${Y(i)}" stroke="rgba(255,255,255,.08)"/>`;
+ g+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(0)}" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>`;
+ g+=TX(X(x1)-6,Y(0)-6,"x","#c4bdf0",12)+TX(X(0)+8,Y(y1)+12,"y","#c4bdf0",12);
+ const cols=["#ffcc33","#22d3ee"];
+ lines.forEach((l,k)=>{const c=["#a78bfa","#fb923c"][k%2];if(l.v!=null)g+=`<line x1="${X(l.v)}" y1="${Y(y0)}" x2="${X(l.v)}" y2="${Y(y1)}" stroke="${c}" stroke-width="2.5"/>`;else g+=`<line x1="${X(x0)}" y1="${Y(l.a*x0+l.b)}" x2="${X(x1)}" y2="${Y(l.a*x1+l.b)}" stroke="${c}" stroke-width="2.5"/>`});
+ const seg=(a,b,c)=>g+=`<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${c}" stroke-width="2.5"/>`;
+ const named=pts.filter(p=>p.n);
+ if(named.length==6){[[0,1],[1,2],[2,0]].forEach(([i,j])=>{seg(named[i],named[j],cols[0]);seg(named[i+3],named[j+3],cols[1])})}
+ else if(named.length==3){[[0,1],[1,2],[2,0]].forEach(([i,j])=>seg(named[i],named[j],cols[0]))}
+ else if(named.length==4){seg(named[0],named[1],cols[0]);seg(named[2],named[3],cols[1])}
+ else if(pts.length==2&&!lines.length){const [a,b]=pts;if(a.x==b.x)g+=`<line x1="${X(a.x)}" y1="${Y(y0)}" x2="${X(a.x)}" y2="${Y(y1)}" stroke="${cols[0]}" stroke-width="2.5"/>`;else{const m=(b.y-a.y)/(b.x-a.x);g+=`<line x1="${X(x0)}" y1="${Y(a.y+m*(x0-a.x))}" x2="${X(x1)}" y2="${Y(a.y+m*(x1-a.x))}" stroke="${cols[0]}" stroke-width="2.5"/>`}}
+ pts.forEach((p,k)=>{const c=named.length==6&&k>=3?cols[1]:cols[0];g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${c}"/>`+TX(X(p.x)+6,Y(p.y)-8,(p.n?p.n:"")+`(${String(p.x).replace("-","−")}, ${String(p.y).replace("-","−")})`,"#fff",11,"start")});
+ return `<svg viewBox="0 0 ${W} ${H}" width="300" style="display:block;margin:6px auto 10px;max-width:100%;background:rgba(0,0,0,.15);border-radius:12px">${g}</svg>`;
+}
+function figSeg(q){
+ const vals={};q.replace(/\b([A-D]{2}) = ([0-9]+x?|\d*x [+−] \d+|[0-9]+x)/g,(m,k,v)=>vals[k]=v);
+ if(!/بين ([A-D]) و ([A-D])|منتصف/.test(q)&&!Object.keys(vals).length)return"";
+ const four=/D/.test(q)&&/منتصف/.test(q);
+ const P=four?["A","B","C","D"]:["A","B","C"],xs=four?[30,120,210,300]:[30,150,300];
+ let g=`<line x1="${xs[0]}" y1="60" x2="${xs[xs.length-1]}" y2="60" stroke="#fff" stroke-width="3"/>`;
+ P.forEach((p,i)=>g+=`<circle cx="${xs[i]}" cy="60" r="5" fill="#ffcc33"/>`+TX(xs[i],88,p));
+ const lab=(a,b,y,t)=>{const i=P.indexOf(a),j=P.indexOf(b);if(i<0||j<0)return;g+=TX((xs[i]+xs[j])/2,y,t,"#22d3ee",13)};
+ Object.entries(vals).forEach(([k,v])=>{const [a,b]=k.split("");const span=Math.abs(P.indexOf(b)-P.indexOf(a));lab(a,b,span>1?112:44,v)});
+ if(four)for(let i=0;i<3;i++)g+=`<line x1="${(xs[i]+xs[i+1])/2}" y1="53" x2="${(xs[i]+xs[i+1])/2}" y2="67" stroke="#ff5c7a" stroke-width="2.5"/>`;
+ return SVGW(330,124,g);
+}
+function figTri(q){
+ const ang=[...q.matchAll(/(\d+(?:\.\d+)?)°/g)].map(m=>m[1]);
+ const ext=/خارجي/.test(q);const iso=/متطابق الضلعين/.test(q);
+ if(!ang.length&&!/x/.test(q))return"";
+ const A=[40,150],B=[250,150],C=iso?[145,30]:[110,30];
+ let g=`<polygon points="${A} ${B} ${C}" fill="rgba(255,204,51,.1)" stroke="#fff" stroke-width="2.5"/>`;
+ if(iso)g+=`<line x1="${(A[0]+C[0])/2-6}" y1="${(A[1]+C[1])/2+4}" x2="${(A[0]+C[0])/2+6}" y2="${(A[1]+C[1])/2-4}" stroke="#ff5c7a" stroke-width="2.5"/><line x1="${(B[0]+C[0])/2-6}" y1="${(B[1]+C[1])/2-4}" x2="${(B[0]+C[0])/2+6}" y2="${(B[1]+C[1])/2+4}" stroke="#ff5c7a" stroke-width="2.5"/>`;
+ const sA=[A[0]+32,A[1]-10],sC=[C[0]+2,C[1]+34],sB=[B[0]-30,B[1]-10],sE=[B[0]+32,B[1]-10];
+ const d=v=>v=="؟"?"؟":v+"°",col=v=>v=="؟"?"#ffcc33":"#22d3ee";
+ let L=[];
+ if(ext){g+=`<line x1="${B[0]}" y1="${B[1]}" x2="315" y2="150" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  if(/خارجية \d/.test(q)||/زاوية خارجية [\d(]/.test(q))L=[[sE,ang[0]||"؟"],[sA,ang[1]||"؟"],[sC,"؟"]];
+  else L=[[sA,ang[0]||"؟"],[sC,ang[1]||"؟"],[sE,"؟"]]}
+ else if(iso&&/رأس/.test(q)&&/قاعدة/.test(q)&&q.indexOf("رأس")<q.indexOf("°"))L=[[sC,ang[0]||"؟"],[sA,"؟"],[sB,"؟"]];
+ else if(iso&&/قاعدت?ه? ?\d|زاوية قاعدته/.test(q))L=[[sA,ang[0]||"؟"],[sB,ang[0]||"؟"],[sC,"؟"]];
+ else{const aa=[...ang];if(/قائم/.test(q)&&!aa.includes("90"))aa.splice(1,0,"90");const v=aa.slice(0,3);while(v.length<3)v.push("؟");L=[[sA,v[0]],[sB,v[1]],[sC,v[2]]]}
+ L.forEach(([p,v])=>g+=TX(p[0],p[1],d(v),col(v),13));
+ return SVGW(330,170,g)+`<div class="sub" style="text-align:center;margin-top:-6px">الرسم للتوضيح، مو بالمقياس</div>`;
+}
+function figTwoTri(q){
+ const tm=[...q.matchAll(/△([A-Z]{3})/g)].map(m=>m[1]);let t1,t2;
+ const pairs=[...q.matchAll(/(∠?)([A-Z]{1,2}) ≅ (∠?)([A-Z]{1,2})/g)];
+ if(tm.length>=2){t1=tm[0];t2=tm[1]}
+ else if(pairs.length>=2){let a="",b="";pairs.forEach(p=>{for(const ch of p[2])if(!a.includes(ch))a+=ch;for(const ch of p[4])if(!b.includes(ch))b+=ch});if(a.length!=3||b.length!=3)return"";
+  const map={};pairs.forEach(p=>{const L=p[2],R=p[4];for(let i=0;i<L.length;i++)map[L[i]]=R[i]});t1=a;t2=a.split("").map(c=>map[c]||"?").join("");if(t2.includes("?"))return""}
+ else return"";
+ const P1=[[25,140],[145,140],[65,40]],P2=[[200,140],[320,140],[240,40]];
+ let g=`<polygon points="${P1.join(" ")}" fill="rgba(255,204,51,.1)" stroke="#ffcc33" stroke-width="2.5"/><polygon points="${P2.join(" ")}" fill="rgba(34,211,238,.1)" stroke="#22d3ee" stroke-width="2.5"/>`;
+ const off=[[-12,14],[12,14],[0,-8]];
+ for(let i=0;i<3;i++){g+=TX(P1[i][0]+off[i][0],P1[i][1]+off[i][1],t1[i],"#ffcc33",14)+TX(P2[i][0]+off[i][0],P2[i][1]+off[i][1],t2[i],"#22d3ee",14)}
+ let mk=1;pairs.forEach(p=>{const L=p[2];if(p[1]==="∠"&&L.length==1){const i=t1.indexOf(L);if(i<0)return;[P1,P2].forEach(P=>{const [x,y]=P[i];const cx=(P[0][0]+P[1][0]+P[2][0])/3,cy=(P[0][1]+P[1][1]+P[2][1])/3;g+=`<circle cx="${x+(cx-x)*.22}" cy="${y+(cy-y)*.22}" r="5" fill="#ff5c7a"/>`})}
+  else if(L.length==2){const i=t1.indexOf(L[0]),j=t1.indexOf(L[1]);if(i<0||j<0)return;const n=mk++;[P1,P2].forEach(P=>{const mx=(P[i][0]+P[j][0])/2,my=(P[i][1]+P[j][1])/2;for(let k=0;k<n;k++)g+=`<line x1="${mx-4+k*6}" y1="${my-7}" x2="${mx-4+k*6}" y2="${my+7}" stroke="#ff5c7a" stroke-width="2.5"/>`})}});
+ return SVGW(345,160,g);
+}
+function figVert(q){
+ let g=`<line x1="30" y1="30" x2="290" y2="130" stroke="#fff" stroke-width="3"/><line x1="30" y1="130" x2="290" y2="30" stroke="#fff" stroke-width="3"/>`;
+ const nums=[...q.matchAll(/∠(\d)/g)].map(m=>m[1]);const a=nums[0]||"1",b=nums[1]||"3";
+ g+=TX(160,58,"∠"+a,"#ffcc33",14)+TX(160,118,"∠"+b,"#ffcc33",14);
+ return SVGW(320,150,g);
+}
+function figLinear(q){
+ const nums=[...q.matchAll(/∠(\d)/g)].map(m=>m[1]);const a=nums[0]||"1",b=nums[1]||"2";
+ let g=`<line x1="20" y1="120" x2="300" y2="120" stroke="#fff" stroke-width="3"/><line x1="160" y1="120" x2="230" y2="30" stroke="#fff" stroke-width="3"/>`;
+ g+=TX(120,108,"∠"+a,"#ffcc33",14)+TX(215,108,"∠"+b,"#22d3ee",14)+TX(160,145,"المجموع 180°","#c4bdf0",12);
+ return SVGW(320,155,g);
+}
+function figComp(q){
+ const nums=[...q.matchAll(/∠(\d)/g)].map(m=>m[1]);const a=nums[0]||"1",b=nums[1]||"2";
+ let g=`<line x1="60" y1="130" x2="290" y2="130" stroke="#fff" stroke-width="3"/><line x1="60" y1="130" x2="60" y2="15" stroke="#fff" stroke-width="3"/><line x1="60" y1="130" x2="240" y2="40" stroke="#fff" stroke-width="3"/><rect x="60" y="116" width="14" height="14" fill="none" stroke="#c4bdf0"/>`;
+ g+=TX(135,118,"∠"+a,"#ffcc33",14)+TX(98,62,"∠"+b,"#22d3ee",14)+TX(200,150,"المجموع 90°","#c4bdf0",12);
+ return SVGW(320,158,g);
+}
+function figAngAdd(q){
+ let g=`<line x1="40" y1="130" x2="300" y2="130" stroke="#fff" stroke-width="3"/><line x1="40" y1="130" x2="160" y2="20" stroke="#fff" stroke-width="3"/><line x1="40" y1="130" x2="280" y2="60" stroke="#ffcc33" stroke-width="2.5"/>`;
+ g+=TX(28,140,"K")+TX(305,128,"L","#fff",14,"start")+TX(165,18,"J")+TX(170,110,"∠2","#22d3ee",13)+TX(110,92,"∠1","#ffcc33",13);
+ return SVGW(330,150,g);
+}
+function figPar(q){
+ let g=`<line x1="30" y1="40" x2="300" y2="40" stroke="#fff" stroke-width="3"/><line x1="30" y1="130" x2="300" y2="130" stroke="#fff" stroke-width="3"/><line x1="70" y1="130" x2="260" y2="40" stroke="#ffcc33" stroke-width="2.5"/>`;
+ g+=TX(70,150,"J")+TX(262,32,"M")+TX(30,32,"L","#fff",14,"start")+TX(300,150,"K","#fff",14,"end");
+ return SVGW(330,160,g);
+}
+function figFor(x){
+ const q=x.q,l=x.lid;
+ if(x.fig)return FIG;
+ if(/^2-[123]$/.test(l)&&/∠[1-8]/.test(q)&&!/∠J|∠K|∠A/.test(q))return FIG;
+ if(/\(−?\d/.test(q)||(/[xy] = /.test(q)&&/^2-[456]$/.test(l)))return figCoord(q);
+ if(l=="1-7"&&/[A-D]{2}|منتصف/.test(q))return figSeg(q);
+ if(l=="1-8"){if(/∠JKL/.test(q))return figAngAdd(q);if(/متقابلتان بالرأس/.test(q))return figVert(q);if(/متتامتان/.test(q)&&/∠\d/.test(q))return figComp(q);if(/متجاورتان على مستقيم|زوج/.test(q)&&/∠\d/.test(q))return figLinear(q)}
+ if(/JL ∥ KM/.test(q))return figPar(q);
+ if(/^3-[3456]$/.test(l)&&/≅/.test(q))return figTwoTri(q);
+ if(/^3-[126]$/.test(l)&&/مثلث|زاوية/.test(q)&&/°|x/.test(q)&&!/أضلاعه|ضلعان|ضلع /.test(q))return figTri(q);
+ return"";
+}
 let rCount=20,rCh=0;
 function randMenu(){
  top0();
@@ -1000,7 +1119,7 @@ function show(){
  const x=deck[i];answered=false;
  app.innerHTML=`<div class="top"><span class="pill" onclick="${lessonId?`lesson('${lessonId}')`:"home()"}">✕</span><span class="pill">${i+1}/${deck.length}</span><span class="pill" style="color:var(--ac)">${combo>1?"🔥×"+combo:"⭐ "+gained}</span></div>
  <div class="bar"><i style="width:${i/deck.length*100}%"></i></div>
- <div class="card"><span class="tag">درس <bdi dir="ltr">${x.lid}</bdi></span>${x.book?` <span class="tag" style="background:#c4b5fd">📘 من الكتاب</span>`:""}${readyRun?` <span class="tag" style="background:rgba(255,255,255,.85)">${DN[DIFF(x)]}</span>`:""}${x.fig?FIG:""}<div class="q">${fmt(x.q)}</div>
+ <div class="card"><span class="tag">درس <bdi dir="ltr">${x.lid}</bdi></span>${x.book?` <span class="tag" style="background:#c4b5fd">📘 من الكتاب</span>`:""}${readyRun?` <span class="tag" style="background:rgba(255,255,255,.85)">${DN[DIFF(x)]}</span>`:""}${figFor(x)}<div class="q">${fmt(x.q)}</div>
  ${x.opts.map((o,k)=>`<button class="btn" id="o${k}" onclick="pick(${k})"><span class="k">${"أبج"[k]}</span>${fmt(o)}</button>`).join("")}
  <div id="nx"></div></div>`;
 }
