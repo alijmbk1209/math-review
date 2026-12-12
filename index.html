@@ -806,10 +806,11 @@ function lesson(id){
  const idx=L.indexOf(l),nx=L[idx+1];
  app.innerHTML=`<div class="top"><span class="pill" onclick="home()">→ الدروس</span><span class="pill" style="background:${c.c};color:#14123a">درس ${l.id}</span></div>
  <div class="card ex"><h2>${l.t}</h2>${l.x}</div>
+ <div class="card" id="chk"></div>
  <button class="btn main" onclick="startQ(ALL.filter(x=>x.lid=='${id}'),'اختبار ${id}',false,'${id}')">✍️ اختبر نفسك على الدرس (${ALL.filter(x=>x.lid==id).length} أسئلة)</button>
  <div class="card" id="askbox"></div>
  ${nx?`<button class="btn" style="text-align:center" onclick="lesson('${nx.id}')">الدرس التالي: ${nx.id} ${nx.t} ←</button>`:""}`;
- curLesson=id;askImg=null;renderAsk();
+ curLesson=id;askImg=null;renderAsk();checkQ(id);
 }
 
 const LAWS={
@@ -917,6 +918,22 @@ function startReady(){
  if(rdyMode==0){list=[...spread(ALL.filter(x=>DIFF(x)==1),7),...spread(ALL.filter(x=>DIFF(x)==2),7),...spread(ALL.filter(x=>DIFF(x)==3),6)]}
  else{list=spread(ALL.filter(x=>DIFF(x)==rdyMode),20);if(list.length<20){const ids=new Set(list.map(x=>x.id));list=list.concat(spread(ALL.filter(x=>DIFF(x)==rdyMode+1&&!ids.has(x.id)),20-list.length))}}
  readyRun=true;startQ(list,"تأكد إنك جاهز",false);
+}
+
+let chkX=null,chkDone=false;
+function checkQ(id){
+ const pool=ALL.filter(x=>x.lid==id);const hard=pool.filter(x=>DIFF(x)>=2);const src=hard.length?hard:pool;
+ let x=src[Math.floor(Math.random()*src.length)];if(chkX&&src.length>1&&x.id==chkX.id)x=src.find(z=>z.id!=chkX.id);
+ const idx=shuf(x.o.map((_,k)=>k));chkX={...x,opts:idx.map(k=>x.o[k]),ans:idx.indexOf(x.c)};chkDone=false;
+ const b=document.getElementById("chk");if(!b)return;
+ b.innerHTML=`<h3 style="margin-top:0">✓ تحقق من فهمك</h3><div class="sub">سؤال واحد بس عشان تعرف إنك فاهم الدرس</div>${chkX.fig?FIG:""}<div class="q">${fmt(chkX.q)}</div>
+ ${chkX.opts.map((o,k)=>`<button class="btn" id="c${k}" onclick="chkPick(${k})"><span class="k">${"أبج"[k]}</span>${fmt(o)}</button>`).join("")}<div id="cnx"></div>`;
+}
+function chkPick(k){
+ if(chkDone)return;chkDone=true;const x=chkX;
+ document.getElementById("c"+x.ans).classList.add("ok");
+ const ok=k===x.ans;if(ok){sOk();floatTxt("✓ فاهم!")}else{document.getElementById("c"+k).classList.add("bad");sBad()}
+ document.getElementById("cnx").innerHTML=`<div class="why">${ok?"✅ <b>صح! فاهم الدرس.</b>":"❌ <b>راجع الشرح فوق.</b>"} 💡 ${fmt(x.w)}</div><button class="btn" style="text-align:center" onclick="checkQ('${x.lid}')">🔁 سؤال ثاني</button>`;
 }
 let rCount=20,rCh=0;
 function randMenu(){
