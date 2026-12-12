@@ -754,9 +754,25 @@ q:[["مثلث قائم متطابق الضلعين ساقه a في الربع ا
 };
 L.forEach(l=>{const b=BOOK[l.id];if(!b)return;l.x+=`<div style="margin-top:18px;padding:14px;border-radius:16px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.4)"><h3 style="margin-top:0;color:#c4b5fd">📘 من الكتاب</h3>${b.x}</div>`;b.q.forEach(q=>{q.book=1;l.q.push(q)})});
 
+const EXTRA={
+"1-5":[["«إذا وقعت النقطتان A و B في المستوى R فإن المستقيم AB يقع في R»:",["صحيحة دائماً","صحيحة أحياناً","غير صحيحة أبداً"],0,"مسلّمة 1.5: المستقيم المار بنقطتين في مستوى يقع كله فيه"],
+["«يمر بأي ثلاث نقاط مستوى واحد فقط»:",["صحيحة أحياناً","صحيحة دائماً","غير صحيحة أبداً"],0,"لو كانت على استقامة واحدة يمر فيها عدد لا نهائي من المستويات"],
+["«يتقاطع المستقيمان في نقطتين»:",["غير صحيحة أبداً","صحيحة أحياناً","صحيحة دائماً"],0,"المستقيمان المتقاطعان يتقاطعان في نقطة واحدة فقط (مسلّمة 1.6)"]],
+"2-3":[["m∠2 = 3x و m∠7 = 2x + 25 (متبادلتان خارجياً). قيمة x التي تجعل ℓ ∥ m:",["25","5","41"],0,"المتبادلتان خارجياً لازم يتساويان: 3x = 2x + 25، يعني x = 25"],
+["m∠4 = 6x + 2 و m∠6 = 4x − 2 (متحالفتان). قيمة x التي تجعل ℓ ∥ m:",["18","−2","20"],0,"المتحالفتان مجموعهما 180: 10x = 180، يعني x = 18"]],
+"3-4":[["AB ≅ DB و ∠ABC ≅ ∠DBC و BC ضلع مشترك بين △ABC و △DBC. الحالة:",["SAS","SSS","ASA"],0,"BC ≅ BC (انعكاس)، والزاوية B محصورة بين الضلعين"],
+["AB = DE = 5 و BC = EF = 7 و m∠A = m∠D = 40°. تطابق المثلثين:",["غير ممكن (SSA)","ممكن بـ SAS","ممكن بـ SSS"],0,"الزاوية A مو محصورة بين AB و BC"]],
+"3-5":[["∠A ≅ ∠D و AB ≅ DE و ∠B ≅ ∠E. الحالة:",["ASA","AAS","SAS"],0,"AB محصور بين ∠A و ∠B"],
+["مثلثان قائمان، الوتران متطابقان وزاوية حادة متطابقة. الحالة:",["HA","LL","HL"],0,"وتر (H) وزاوية حادة (A)"],
+["∠A ≅ ∠D و ∠B ≅ ∠E و ∠C ≅ ∠F. تطابق المثلثين:",["غير ممكن","ممكن بـ ASA","ممكن بـ AAS"],0,"AAA ما تثبت التطابق، لازم ضلع واحد على الأقل"]],
+"3-6":[["مثلث متطابق الضلعين زاويتا قاعدته x و x وزاوية رأسه 2x. أوجد x:",["45","60","30"],0,"x + x + 2x = 180، يعني 4x = 180، و x = 45"],
+["مثلث متطابق الأضلاع ضلعان فيه 3x − 1 و 2x + 4. طول الضلع:",["14","5","9"],0,"3x − 1 = 2x + 4، يعني x = 5، والضلع 3(5) − 1 = 14"]]};
+Object.entries(EXTRA).forEach(([id,qs])=>{const l=L.find(z=>z.id==id);qs.forEach(q=>l.q.push(q))});
 const ALL=[];L.forEach(l=>l.q.forEach((q,k)=>ALL.push({q:q[0],o:q[1],c:q[2],w:q[3],lid:l.id,ch:l.ch,fig:l.fig&&!q.book,book:q.book,id:l.id+"_"+k})));
+const DEFQ=new Set(["1-1_2", "1-1_3", "1-1_5", "1-2_3", "1-2_5", "1-2_14", "1-3_1", "1-3_2", "1-3_3", "1-3_4", "1-3_5", "1-3_7", "1-3_15", "1-4_2", "1-4_4", "1-4_6", "1-5_0", "1-5_1", "1-5_2", "1-5_3", "1-5_4", "1-5_5", "1-5_6", "1-5_10", "1-7_2", "1-8_0", "1-8_1", "1-8_5", "1-8_6", "2-1_0", "2-1_1", "2-1_2", "2-2_4", "2-2_6", "2-3_0", "2-3_1", "2-3_5", "2-4_2", "2-6_0", "2-6_6", "2-6_9", "2-6_10", "2-6_11", "3-2_3", "3-2_8", "3-2_9", "3-3_3", "3-3_8", "3-4_0", "3-4_1", "3-4_3", "3-4_4", "3-4_8", "3-5_0", "3-5_1", "3-5_2", "3-5_4", "3-5_6", "3-5_8", "3-5_9", "3-6_0", "3-6_1", "3-6_4", "3-6_5", "3-6_9", "3-7_0", "3-7_3"]);for(let k=ALL.length-1;k>=0;k--)if(DEFQ.has(ALL[k].id))ALL.splice(k,1);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let bestS=LS.get("m_best",{}),readS=LS.get("m_read",{}),xp=LS.get("m_xp",0),wrong=new Set(LS.get("m_wrong",[])),sound=LS.get("m_sound",true);
+{const ok=new Set(ALL.map(x=>x.id));wrong=new Set([...wrong].filter(id=>ok.has(id)))}
 const save=()=>{LS.set("m_best",bestS);LS.set("m_read",readS);LS.set("m_xp",xp);LS.set("m_wrong",[...wrong]);LS.set("m_sound",sound)};
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -786,7 +802,7 @@ function lesson(id){
  const idx=L.indexOf(l),nx=L[idx+1];
  app.innerHTML=`<div class="top"><span class="pill" onclick="home()">→ الدروس</span><span class="pill" style="background:${c.c};color:#14123a">درس ${l.id}</span></div>
  <div class="card ex"><h2>${l.t}</h2>${l.x}</div>
- <button class="btn main" onclick="startQ(ALL.filter(x=>x.lid=='${id}'),'اختبار ${id}',false,'${id}')">✍️ اختبر نفسك على الدرس (${l.q.length} أسئلة)</button>
+ <button class="btn main" onclick="startQ(ALL.filter(x=>x.lid=='${id}'),'اختبار ${id}',false,'${id}')">✍️ اختبر نفسك على الدرس (${ALL.filter(x=>x.lid==id).length} أسئلة)</button>
  <div class="card" id="askbox"></div>
  ${nx?`<button class="btn" style="text-align:center" onclick="lesson('${nx.id}')">الدرس التالي: ${nx.id} ${nx.t} ←</button>`:""}`;
  curLesson=id;askImg=null;renderAsk();
@@ -887,7 +903,7 @@ function readyMenu(){
  app.innerHTML=`<div class="top"><span class="pill" onclick="home()">→ الرئيسية</span></div>
  <div class="hero"><div class="emo">✅</div><h1>تأكد إنك جاهز</h1><div class="sub">20 سؤال عشوائي من كل الدروس، وفي الآخر أقول لك جاهز ولا لا، ووش تراجع</div></div>
  <div class="card"><b>مستوى الصعوبة</b><div class="seg">${[[0,"📈 متدرج"],[1,"🟢 سهل"],[2,"🟡 متوسط"],[3,"🔴 صعب"]].map(([n,t])=>`<span class="${rdyMode==n?"on":""}" onclick="rdyMode=${n};readyMenu()">${t}</span>`).join("")}</div>
- <div class="sub">${rdyMode==0?"يبدأ سهل ويصعب شوي شوي: 7 سهلة ثم 7 متوسطة ثم 6 صعبة":rdyMode==1?"تعريفات ومفاهيم أساسية":rdyMode==2?"تطبيق على القوانين والنظريات وأسئلة الكتاب":"مسائل حسابية: معادلات، ميل، مسافة، زوايا وجبر"}</div></div>
+ <div class="sub">${rdyMode==0?"يبدأ سهل ويصعب شوي شوي: 7 سهلة ثم 7 متوسطة ثم 6 صعبة":rdyMode==1?"أسئلة مباشرة على القوانين":rdyMode==2?"تطبيق على القوانين والنظريات وأسئلة الكتاب":"مسائل حسابية: معادلات، ميل، مسافة، زوايا وجبر"}</div></div>
  <button class="btn main" onclick="startReady()">ابدأ التحدي ▶</button>`;
 }
 function pickN(arr,n){return shuf(arr).slice(0,n)}
@@ -895,7 +911,7 @@ function spread(arr,n){const by={};arr.forEach(x=>{(by[x.ch]=by[x.ch]||[]).push(
 function startReady(){
  let list;
  if(rdyMode==0){list=[...spread(ALL.filter(x=>DIFF(x)==1),7),...spread(ALL.filter(x=>DIFF(x)==2),7),...spread(ALL.filter(x=>DIFF(x)==3),6)]}
- else list=spread(ALL.filter(x=>DIFF(x)==rdyMode),20);
+ else{list=spread(ALL.filter(x=>DIFF(x)==rdyMode),20);if(list.length<20){const ids=new Set(list.map(x=>x.id));list=list.concat(spread(ALL.filter(x=>DIFF(x)==rdyMode+1&&!ids.has(x.id)),20-list.length))}}
  readyRun=true;startQ(list,"تأكد إنك جاهز",false);
 }
 let rCount=20,rCh=0;
