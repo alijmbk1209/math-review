@@ -895,7 +895,7 @@ const DN={1:"🟢 سهل",2:"🟡 متوسط",3:"🔴 صعب"};
 let rdyMode=0,readyRun=false;
 
 function readyReport(p){
- const v=p>=85?["🟢 جاهز للاختبار!","مستواك ممتاز، راجع القوانين بس قبل الاختبار."]:p>=65?["🟡 قربت مرة!","شوية مراجعة للدروس اللي تحت وتصير جاهز 💪"]:["🌱 بداية حلوة","كل بطل بدأ من هنا! راجع الدروس اللي تحت وبتشوف الفرق."];
+ const v=p>=85?["🟢 جاهز للاختبار!","مستواك ممتاز، راجع القوانين بس قبل الاختبار."]:p>=65?["🟡 قربت مرة!","شوية مراجعة للدروس اللي تحت وتصير جاهز 💪"]:["🔴 تحتاج شوية مراجعة","وعادي، كل بطل بدأ من هنا 💪 راجع الدروس اللي تحت وأعد التحدي."];
  const byD={1:[0,0],2:[0,0],3:[0,0]},byL={};
  deck.forEach(x=>{const d=DIFF(x);byD[d][1]++;if(x.got)byD[d][0]++;byL[x.lid]=byL[x.lid]||[0,0];byL[x.lid][1]++;if(x.got)byL[x.lid][0]++});
  const weak=Object.entries(byL).filter(([l,[g,t]])=>g<t).map(([l])=>l).sort();
@@ -934,7 +934,7 @@ function chkPick(k){
  if(chkDone)return;chkDone=true;const x=chkX;
  document.getElementById("c"+x.ans).classList.add("ok");
  const ok=k===x.ans;if(ok){sOk();floatTxt("✓ فاهم!");chkS[x.lid]=1;save()}else{document.getElementById("c"+k).classList.add("bad");sBad()}
- document.getElementById("cnx").innerHTML=`<div class="why">${ok?"✅ <b>صح! فاهم الدرس.</b>":"💪 <b>قريب! شوف التوضيح، وجرّب سؤال ثاني.</b>"} 💡 ${fmt(x.w)}</div><button class="btn" style="text-align:center" onclick="checkQ('${x.lid}')">🔁 سؤال ثاني</button>`;
+ document.getElementById("cnx").innerHTML=`<div class="why">${ok?"✅ <b>صح! فاهم الدرس.</b><br>":`❌ <b>غلط</b>، والصحيحة: <b style="color:var(--ok)">${fmt(x.o[x.c])}</b>. عادي، راجع الشرح فوق وجرّب سؤال ثاني 💪<br>`} 💡 ${fmt(x.w)}</div><button class="btn" style="text-align:center" onclick="checkQ('${x.lid}')">🔁 سؤال ثاني</button>`;
 }
 
 function lessonState(id){const r=!!readS[id],c=!!chkS[id],q=bestS[id]!=null;return{done:r&&c&&q,n:r+c+q,icons:(r?"📖":"")+(c?"✓":"")+(q?"✍️":"")}}
@@ -965,7 +965,7 @@ function show(){
 function pick(k){
  if(answered)return;answered=true;const x=deck[i];
  document.getElementById("o"+x.ans).classList.add("ok");
- const why=`<div class="why">💡 ${fmt(x.w)}</div>`;
+ const why=`<div class="why">${k===x.ans?"✅ <b>صح!</b>":`❌ <b>إجابتك غلط.</b> الصحيحة: <b style=\"color:var(--ok)\">${fmt(x.o[x.c])}</b>`}<br>💡 ${fmt(x.w)}</div>`;
  x.got=(k===x.ans);if(k===x.ans){score++;combo++;const g=10+Math.min(combo-1,10)*2;xp+=g;gained+=g;wrong.delete(x.id);save();sOk();floatTxt(combo>=3?`🔥 ${combo} +${g}`:`+${g} XP`);if(combo%10==0)confetti(80)}
  else{combo=0;document.getElementById("o"+k).classList.add("bad");wrong.add(x.id);sessWrong.push(x);save();sBad();0}
  document.getElementById("nx").innerHTML=why+`<button class="btn main" style="margin-top:10px" onclick="i++;show()">${i+1<deck.length?"التالي ←":"النتيجة 🏁"}</button>`;
