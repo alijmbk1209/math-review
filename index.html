@@ -769,7 +769,7 @@ const EXTRA={
 ["مثلث متطابق الأضلاع ضلعان فيه 3x − 1 و 2x + 4. طول الضلع:",["14","5","9"],0,"3x − 1 = 2x + 4، يعني x = 5، والضلع 3(5) − 1 = 14"]]};
 Object.entries(EXTRA).forEach(([id,qs])=>{const l=L.find(z=>z.id==id);qs.forEach(q=>l.q.push(q))});
 const ALL=[];L.forEach(l=>l.q.forEach((q,k)=>ALL.push({q:q[0],o:q[1],c:q[2],w:q[3],lid:l.id,ch:l.ch,fig:l.fig&&!q.book,book:q.book,id:l.id+"_"+k})));
-const DEFQ=new Set(["1-1_2", "1-1_5", "1-2_14", "1-3_15", "1-4_4", "1-4_6", "1-5_5", "1-5_10", "2-1_0", "2-1_1", "2-1_2", "2-6_0", "2-6_11", "3-2_8", "3-2_9", "3-4_8", "3-5_8", "3-5_9", "3-6_0"]);for(let k=ALL.length-1;k>=0;k--)if(DEFQ.has(ALL[k].id))ALL.splice(k,1);
+const DEFQ=new Set([]);for(let k=ALL.length-1;k>=0;k--)if(DEFQ.has(ALL[k].id))ALL.splice(k,1);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let bestS=LS.get("m_best",{}),readS=LS.get("m_read",{}),xp=LS.get("m_xp",0),wrong=new Set(LS.get("m_wrong",[])),sound=LS.get("m_sound",true);
 {const ok=new Set(ALL.map(x=>x.id));wrong=new Set([...wrong].filter(id=>ok.has(id)))}
